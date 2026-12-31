@@ -25,7 +25,7 @@ function isSimulationMode(action: SimulationAction): action is SimulationMode {
 function describeMutationError(error: unknown, action: SimulationAction): string {
   const label = ACTION_LABELS[action];
   if (error instanceof ApiError) return error.message;
-  if (error instanceof TypeError) return `${label} request failed — backend unreachable at http://127.0.0.1:8000.`;
+  if (error instanceof TypeError) return `${label} request failed — backend unreachable at https://chronos-ubtt.onrender.com.`;
   if (error instanceof DOMException && error.name === "TimeoutError") return `${label} request timed out.`;
   if (error instanceof Error && error.message) return `${label} request failed — ${error.message}`;
   return `${label} request failed.`;
