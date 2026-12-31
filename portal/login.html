@@ -231,102 +231,121 @@ if (userAgent.includes("Windows")) {
 
 // FILE ACTIONS
 
-async function fileAction(action, filename,originalImageKey=filename) {
+
+async function fileAction(action, filename, originalImageKey = filename) {
   let newName = null;
-  
+
+  // Ask for a new filename before sending the rename request.
+  if (action === "rename") {
+    newName = prompt("Enter the new filename:", filename);
+
+    if (newName === null) return null;
+
+    newName = newName.trim();
+
+    if (!newName) {
+      alert("Filename cannot be empty.");
+      return null;
+    }
+
+    if (newName === filename) return null;
+  }
+
   const requestId = ++latestRequest;
-  $("previewName").textContent = newName || filename;
+
+  $("previewName").textContent =
+    action === "rename" ? newName : filename;
+
   $("preview").textContent = "Loading...";
+
   let text = "Preview unavailable";
   let data = null;
 
-  const apiAction = action;
-
-  
-
   try {
     data = await post("/file-action", {
-  username: email,
-  session_id: sessionId,
-  action: apiAction,
-  filename,
-  new_name: newName,
-});
+      username: email,
+      session_id: sessionId,
+      action: action,
+      filename: filename,
+      new_name: newName
+    });
 
-    if (data && data.content != null) {
-      text =
-        typeof data.content === "string"
+    if (data?.status !== "ok") {
+      text = data?.message || "File operation failed.";
+    } else {
+      if (data.content != null) {
+        text = typeof data.content === "string"
           ? data.content
           : JSON.stringify(data.content, null, 2);
+      }
 
       if (action === "download") {
-        const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        const blob = new Blob([text], {
+          type: "text/plain;charset=utf-8"
+        });
+
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
+
         a.href = url;
         a.download = filename + ".txt";
+
         document.body.appendChild(a);
         a.click();
         a.remove();
+
         URL.revokeObjectURL(url);
       }
-
-      if (action === "rename") {
-        document.querySelectorAll("*").forEach((el) => {
-          if (el.children.length === 0 && el.textContent.trim() === filename) {
-            if (data.universe === "B") {
-              el.textContent = `${filename}.Renamed`;
-              el.style.color = "#dc2626";
-            } else {
-              el.textContent = newName;
-            }
-          }
-        });
-      }
     }
+
   } catch (err) {
     text = `Error: ${err.message || "Could not connect to server"}`;
   }
 
- if (requestId === latestRequest) {
+  if (requestId === latestRequest) {
     const box = $("preview");
-
     const universe = data?.universe || "A";
 
     if (
-        data?.status === "ok" &&
-        (action === "preview" || action === "download")
+      data?.status === "ok" &&
+      (action === "preview" || action === "download")
     ) {
-        const img = document.createElement("img");
+      const img = document.createElement("img");
 
-        img.alt = filename;
-        img.style.width = "100%";
-        img.style.height = "auto";
-        img.style.borderRadius = "8px";
-        img.style.border = "1px solid #cbd5e1";
+      img.alt = filename;
+      img.style.width = "100%";
+      img.style.height = "auto";
+      img.style.borderRadius = "8px";
+      img.style.border = "1px solid #cbd5e1";
 
-        img.onerror = () => {
-            box.textContent = text;
-        };
+      img.onerror = () => {
+        box.textContent = text;
+      };
 
-        // Always request the image for the latest universe.
-        img.src =
-            `${API_BASE_URL}/preview-image/` +
-            `${encodeURIComponent(originalImageKey)}` +
-            `?username=${encodeURIComponent(email)}` +
-            `&session_id=${encodeURIComponent(sessionId)}` +
-            `&refresh=${Date.now()}`;
+      img.src =
+        `${API_BASE_URL}/preview-image/` +
+        `${encodeURIComponent(originalImageKey)}` +
+        `?username=${encodeURIComponent(email)}` +
+        `&session_id=${encodeURIComponent(sessionId)}` +
+        `&refresh=${Date.now()}`;
 
-        box.replaceChildren(img);
+      box.replaceChildren(img);
 
     } else {
-        box.textContent = text;
+      box.textContent = text;
     }
 
     box.classList.remove("show");
     void box.offsetWidth;
     box.classList.add("show");
   }
+
+  // Return the actual filename supplied by the backend.
+  if (action === "rename" && data?.status === "ok") {
+    return data.new_name;
+  }
+
+  return null;
 }
 
 
@@ -393,12 +412,19 @@ function showFiles(files) {
 
       
 
-     button.addEventListener("click", async () => {
+    button.addEventListener("click", async () => {
     const renamedName = await fileAction(
         action,
         currentName,
         originalImageKey
     );
+
+    if (action === "rename" && renamedName) {
+        currentName = renamedName;
+        label.textContent = currentName;
+        label.style.color = "";
+    }
+});
 
     if (action === "rename" && renamedName) {
         currentName = renamedName;
@@ -411,8 +437,8 @@ function showFiles(files) {
 
       $("fileList").appendChild(li);
 
-  }); 
- } // closes showFiles()
+  }; 
+  // closes showFiles()
 
 
 // TEACHER / STUDENT SELECTION
