@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHRONOS – Multiverse Ransomware & Data-Theft Shield</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #0a0e17;
+    }
+    .split-wrapper {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+    }
+    .left-panel {
+      width: 60%;
+      height: 100%;
+      border: none;
+      border-right: 2px solid #1e293b;
+    }
+    .right-panel {
+      width: 40%;
+      height: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="split-wrapper">
+    <!-- Left 60%: CCTV Control Room -->
+    <iframe
+      class="left-panel"
+      src="http://localhost:5173"
+      title="CHRONOS Control Room"
+    ></iframe>
+
+    <!-- Right 40%: Greenfield File Portal -->
+    <iframe
+      class="right-panel"
+      src="http://localhost:5500/login.html"
+      title="Greenfield College File Portal"
+    ></iframe>
+  </div>
+</body>
+</html>
