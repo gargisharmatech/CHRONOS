@@ -1,5 +1,3 @@
-from turtle import reset
-
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from dotenv import load_dotenv
