@@ -426,19 +426,13 @@ function showFiles(files) {
     }
 });
 
-    if (action === "rename" && renamedName) {
-        currentName = renamedName;
-        label.textContent = currentName;
-    }
-});
-
       info.appendChild(button);
     });
 
       $("fileList").appendChild(li);
 
-  }; 
-  // closes showFiles()
+  }); 
+}// closes showFiles()
 
 
 // TEACHER / STUDENT SELECTION
@@ -537,7 +531,7 @@ $("logout").addEventListener("click", async () => {
   $("previewName").textContent = "";
   $("preview").textContent = "Choose a file to preview it.";
 
-});;;
+});
 </script>
 </body>
 </html>
